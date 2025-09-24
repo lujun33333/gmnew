@@ -47,7 +47,36 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+### Code Quality Standards Check
+- [ ] TypeScript strict mode configuration verified
+- [ ] ESLint and Prettier setup confirmed
+- [ ] Conventional commit format documented
+- [ ] Module single responsibility design planned
+- [ ] JSDoc documentation strategy defined
+
+### Testing Requirements Check
+- [ ] Unit/Integration test strategy defined
+- [ ] E2E testing plan for critical paths
+- [ ] CI pipeline gates configured (lint/build/test/e2e)
+
+### UX Consistency Check
+- [ ] Liquid glass UI design system planned
+- [ ] Dark/light theme implementation strategy
+- [ ] Responsive design requirements documented
+- [ ] Field-level diff preview design
+- [ ] Double confirmation flows planned
+
+### Performance Standards Check
+- [ ] Pagination strategy with indexing plan
+- [ ] API P95 latency targets under 200ms
+- [ ] Connection pooling design
+- [ ] Idempotent operations strategy
+
+### Security & Audit Check
+- [ ] RBAC implementation plan (viewer/editor/admin)
+- [ ] Audit trail design (before/after/rollback/idempotency/reason)
+- [ ] Double confirmation for high-risk operations
+- [ ] 90-day audit retention strategy
 
 ## Project Structure
 
@@ -209,4 +238,4 @@ ios/ or android/
 - [ ] Complexity deviations documented
 
 ---
-*Based on Constitution v2.1.1 - See `/memory/constitution.md`*
+*Based on Constitution v1.0.0 - See `/memory/constitution.md`*

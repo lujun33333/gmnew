@@ -1,0 +1,326 @@
+name: GM工具BaseInfo模块开发任务
+description: 基于实现计划生成的可执行开发任务清单
+feature_branch: 001-gm-baseinfo-module
+total_tasks: 15
+estimated_hours: 48-60
+
+tasks:
+  T-01:
+    id: T-01
+    title: 项目基础设置
+    description: 初始化Next.js 14项目，配置TypeScript严格模式、ESLint、Prettier
+    outputs:
+      - package.json
+      - tsconfig.json
+      - .eslintrc.json
+      - .prettierrc
+      - next.config.js
+      - tailwind.config.js
+    acceptance_criteria:
+      - TypeScript严格模式启用
+      - ESLint和Prettier配置就绪
+      - Tailwind CSS集成完成
+      - shadcn/ui和next-themes依赖安装
+    commands:
+      run: "npm run dev"
+      test: "npm run lint && npm run type-check"
+    estimated_hours: 2
+    dependencies: []
+    parallel: false
+
+  T-02:
+    id: T-02
+    title: 数据库模型设计
+    description: 创建Prisma schema，定义Baseinfo和GmAudit模型
+    outputs:
+      - prisma/schema.prisma
+      - .env.example
+    acceptance_criteria:
+      - Baseinfo模型包含17个业务字段+版本号
+      - GmAudit模型包含审计所需全部字段
+      - 索引策略正确配置
+      - 环境变量模板提供
+    commands:
+      run: "npx prisma generate"
+      test: "npx prisma validate && npx prisma format"
+    estimated_hours: 3
+    dependencies: [T-01]
+    parallel: false
+
+  T-03:
+    id: T-03
+    title: 数据库连接与工具函数
+    description: 创建Prisma客户端配置和BigInt处理工具
+    outputs:
+      - src/lib/db.ts
+      - src/lib/utils/bigint.ts
+    acceptance_criteria:
+      - Prisma客户端正确初始化
+      - BigInt序列化/反序列化函数
+      - 连接池配置优化
+      - 错误处理机制
+    commands:
+      run: "npm run dev"
+      test: "npm run test:unit -- lib"
+    estimated_hours: 2
+    dependencies: [T-02]
+    parallel: true
+
+  T-04:
+    id: T-04
+    title: 数据验证模式
+    description: 使用Zod创建BaseInfo数据验证规则
+    outputs:
+      - src/lib/validators/baseinfo.ts
+    acceptance_criteria:
+      - 创建和更新验证模式定义
+      - 字段长度和范围校验
+      - 敏感词检测集成点
+      - 错误消息国际化支持
+    commands:
+      run: "npm run dev"
+      test: "npm run test:unit -- validators"
+    estimated_hours: 2
+    dependencies: [T-02]
+    parallel: true
+
+  T-05:
+    id: T-05
+    title: RBAC权限中间件
+    description: 实现基于角色的访问控制中间件
+    outputs:
+      - src/lib/rbac.ts
+    acceptance_criteria:
+      - viewer/editor/admin三级权限
+      - JWT token验证
+      - 资源级权限检查
+      - 权限不足友好提示
+    commands:
+      run: "npm run dev"
+      test: "npm run test:unit -- rbac"
+    estimated_hours: 3
+    dependencies: [T-01]
+    parallel: true
+
+  T-06:
+    id: T-06
+    title: 审计功能封装
+    description: 实现审计写入封装，支持事务和幂等性
+    outputs:
+      - src/lib/audit.ts
+    acceptance_criteria:
+      - auditWrite函数封装完成
+      - 事务内审计记录生成
+      - 回滚SQL自动生成
+      - 幂等键机制实现
+    commands:
+      run: "npm run dev"
+      test: "npm run test:unit -- audit"
+    estimated_hours: 4
+    dependencies: [T-03, T-04]
+    parallel: false
+
+  T-07:
+    id: T-07
+    title: API路由 - 列表和创建
+    description: 实现GET列表和POST创建API端点
+    outputs:
+      - src/app/api/baseinfo/route.ts
+    acceptance_criteria:
+      - GET支持分页、搜索、排序
+      - POST支持字段验证和审计
+      - 错误处理统一格式
+      - 权限控制集成
+    commands:
+      run: "npm run dev"
+      test: "npm run test:integration -- api/baseinfo"
+    estimated_hours: 4
+    dependencies: [T-05, T-06]
+    parallel: false
+
+  T-08:
+    id: T-08
+    title: API路由 - 详情操作
+    description: 实现GET详情、PATCH更新、DELETE删除API端点
+    outputs:
+      - src/app/api/baseinfo/[uin]/route.ts
+    acceptance_criteria:
+      - GET详情支持字段可见性控制
+      - PATCH支持乐观锁版本检查
+      - DELETE仅管理员权限
+      - 所有写操作生成审计记录
+    commands:
+      run: "npm run dev"
+      test: "npm run test:integration -- api/baseinfo/[uin]"
+    estimated_hours: 5
+    dependencies: [T-07]
+    parallel: false
+
+  T-09:
+    id: T-09
+    title: 液态玻璃样式系统
+    description: 实现液态玻璃UI效果和主题切换
+    outputs:
+      - src/styles/glass.css
+      - src/app/layout.tsx
+    acceptance_criteria:
+      - 液态玻璃视觉效果实现
+      - 深/浅色主题无缝切换
+      - 响应式布局适配
+      - 无障碍访问支持
+    commands:
+      run: "npm run dev"
+      test: "npm run test:e2e -- theme"
+    estimated_hours: 3
+    dependencies: [T-01]
+    parallel: true
+
+  T-10:
+    id: T-10
+    title: 差异对比组件
+    description: 创建字段级差异预览和二次确认对话框
+    outputs:
+      - src/components/DiffDialog.tsx
+      - src/components/AuditIdToast.tsx
+    acceptance_criteria:
+      - 字段级差异高亮显示
+      - 变更原因必填验证
+      - 二次确认流程
+      - 审计编号成功提示
+    commands:
+      run: "npm run dev"
+      test: "npm run test:unit -- components/DiffDialog"
+    estimated_hours: 3
+    dependencies: [T-09]
+    parallel: true
+
+  T-11:
+    id: T-11
+    title: 字段可见性配置
+    description: 实现基于角色的字段可见性控制面板
+    outputs:
+      - src/components/FieldVisibilityPanel.tsx
+    acceptance_criteria:
+      - 角色级字段配置界面
+      - 实时预览可见性变化
+      - 配置持久化存储
+      - 敏感字段脱敏显示
+    commands:
+      run: "npm run dev"
+      test: "npm run test:unit -- components/FieldVisibilityPanel"
+    estimated_hours: 4
+    dependencies: [T-05, T-09]
+    parallel: false
+
+  T-12:
+    id: T-12
+    title: BaseInfo管理页面
+    description: 创建玩家信息列表和详情页面
+    outputs:
+      - src/app/baseinfo/page.tsx
+      - src/app/baseinfo/[uin]/page.tsx
+    acceptance_criteria:
+      - 列表页支持搜索分页
+      - 详情页支持字段编辑
+      - 乐观锁冲突处理
+      - 加载状态和错误处理
+    commands:
+      run: "npm run dev"
+      test: "npm run test:e2e -- baseinfo"
+    estimated_hours: 6
+    dependencies: [T-10, T-11]
+    parallel: false
+
+  T-13:
+    id: T-13
+    title: 数据库迁移和种子
+    description: 创建数据库迁移文件和测试种子数据
+    outputs:
+      - prisma/migrations/
+      - prisma/seed.js
+    acceptance_criteria:
+      - 初始化迁移脚本生成
+      - 测试用种子数据创建
+      - 索引创建迁移
+      - 生产环境迁移策略
+    commands:
+      run: "npx prisma migrate dev"
+      test: "npx prisma db seed"
+    estimated_hours: 2
+    dependencies: [T-02]
+    parallel: true
+
+  T-14:
+    id: T-14
+    title: 测试套件完善
+    description: 完善单元测试、集成测试和E2E测试覆盖
+    outputs:
+      - tests/unit/
+      - tests/integration/
+      - tests/e2e/
+    acceptance_criteria:
+      - 单元测试覆盖率 ≥90%
+      - 集成测试覆盖所有API端点
+      - E2E测试覆盖关键用户路径
+      - 性能测试基准建立
+    commands:
+      run: "npm run test"
+      test: "npm run test:coverage"
+    estimated_hours: 8
+    dependencies: [T-08, T-12]
+    parallel: false
+
+  T-15:
+    id: T-15
+    title: CI/CD管道配置
+    description: 配置GitHub Actions自动化构建和部署
+    outputs:
+      - .github/workflows/ci.yml
+      - docs/changelog.md
+      - README.md
+    acceptance_criteria:
+      - CI管道包含lint/build/test/e2e
+      - 自动化测试覆盖检查
+      - 部署流程文档化
+      - 变更日志模板建立
+    commands:
+      run: "git push"
+      test: "GitHub Actions成功执行"
+    estimated_hours: 3
+    dependencies: [T-14]
+    parallel: false
+
+# 并行执行示例
+parallel_groups:
+  group_1:
+    description: "基础工具函数可并行开发"
+    tasks: [T-03, T-04, T-05, T-09, T-13]
+    estimated_hours: 12
+
+  group_2:
+    description: "UI组件可并行开发"
+    tasks: [T-10, T-11]
+    estimated_hours: 7
+
+# 依赖关系图
+dependency_flow:
+  setup: [T-01, T-02]
+  foundation: [T-03, T-04, T-05, T-06, T-09, T-13]
+  api_layer: [T-07, T-08]
+  ui_layer: [T-10, T-11, T-12]
+  quality: [T-14, T-15]
+
+# 里程碑
+milestones:
+  m1_foundation:
+    tasks: [T-01, T-02, T-03, T-04, T-05]
+    deadline: "第1周末"
+  m2_backend:
+    tasks: [T-06, T-07, T-08]
+    deadline: "第2周末"
+  m3_frontend:
+    tasks: [T-09, T-10, T-11, T-12]
+    deadline: "第3周末"
+  m4_deployment:
+    tasks: [T-13, T-14, T-15]
+    deadline: "第4周末"

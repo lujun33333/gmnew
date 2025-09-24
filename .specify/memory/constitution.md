@@ -1,50 +1,58 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: Initial template → 1.0.0
+- Added principles:
+  1. Code Quality Standards (TypeScript严格模式、ESLint+Prettier、约定式提交、JSDoc)
+  2. Testing Requirements (Unit/Integration必做、E2E关键链路、CI管道)
+  3. User Experience Consistency (液态玻璃UI、主题切换、响应式、Diff确认)
+  4. Performance Standards (分页索引、API P95<200ms、连接池、幂等)
+  5. Security & Audit Controls (RBAC、审计跟踪、二次确认、90天保留)
+- Added sections: Quality Gates, Development Process
+- Templates requiring updates: ✅ updated (.specify/templates/plan-template.md, .specify/templates/tasks-template.md)
+- Follow-up TODOs: None - all placeholders filled, templates aligned
+-->
+
+# GM Tool Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Quality Standards
+TypeScript MUST use strict mode. ESLint and Prettier MUST be enforced. All commits MUST follow conventional commit format. Each module MUST maintain single responsibility. All public methods and models MUST include JSDoc documentation.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+*Rationale: Strict quality standards prevent technical debt and ensure long-term maintainability of the GM tool codebase.*
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Testing Requirements
+Every feature MUST have either Unit or Integration tests (minimum). Critical user paths MUST include End-to-End tests. All Pull Requests MUST pass CI pipeline with all checks green: lint, build, test, and e2e.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+*Rationale: Comprehensive testing prevents regressions and ensures reliability of the GM tool in production environments.*
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. User Experience Consistency
+UI MUST implement liquid glass visual design. Dark and light themes MUST be available with seamless switching. All interfaces MUST be responsive. Data modifications MUST show field-level diff preview and require double confirmation. Field and column visibility MUST be configurable per user needs.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+*Rationale: Consistent UX reduces cognitive load and prevents accidental data modifications in the GM tool.*
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Performance Standards
+Lists MUST implement pagination with necessary database indexing. API response times MUST maintain P95 latency under 200ms. Database operations MUST use connection pooling and transactions. All write operations MUST be idempotent.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+*Rationale: Performance directly impacts user productivity and system scalability for GM tool operations.*
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Security & Audit Controls
+Role-Based Access Control (RBAC) MUST enforce viewer/editor/admin permissions. All write operations MUST generate audit records containing: before/after state, rollback SQL, idempotency key, and reason. High-risk and high-value operations MUST require double confirmation. Audit trails MUST be traceable for minimum 90 days.
+
+*Rationale: Security and auditability are critical for data integrity and compliance in enterprise GM tool deployments.*
+
+## Quality Gates
+
+All code changes MUST pass automated quality gates including TypeScript compilation, linting, formatting validation, and comprehensive test coverage. Manual reviews MUST verify constitutional compliance before merge approval.
+
+## Development Process
+
+Development follows baseinfo module-first approach for the GM tool. Each feature implementation MUST include proper error handling, loading states, and accessibility compliance. Database schema changes MUST include migration scripts and rollback procedures.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This Constitution supersedes all other development practices for the GM tool project. Constitutional amendments require documented rationale, stakeholder approval, and existing code migration plan. All Pull Request reviews MUST verify compliance with these principles before approval.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Violations of security, performance, or audit requirements constitute blocking issues that prevent production deployment.
+
+**Version**: 1.0.0 | **Ratified**: 2025-09-24 | **Last Amended**: 2025-09-24

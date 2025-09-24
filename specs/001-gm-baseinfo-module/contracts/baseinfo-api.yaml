@@ -1,0 +1,631 @@
+openapi: 3.0.3
+info:
+  title: GM工具 BaseInfo API
+  description: 玩家基础信息管理API接口规范
+  version: 1.0.0
+  contact:
+    name: GM工具开发团队
+
+servers:
+  - url: /api
+    description: API服务器
+
+paths:
+  /baseinfo:
+    get:
+      summary: 获取玩家基础信息列表
+      description: 支持分页搜索和过滤的玩家信息查询接口
+      tags:
+        - BaseInfo
+      parameters:
+        - name: page
+          in: query
+          description: 页码（从1开始）
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: 每页记录数
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: uin
+          in: query
+          description: 玩家UIN精确搜索
+          required: false
+          schema:
+            type: integer
+        - name: nickname
+          in: query
+          description: 昵称模糊搜索
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+        - name: sortBy
+          in: query
+          description: 排序字段
+          required: false
+          schema:
+            type: string
+            enum: [uin, nickname, regTime, updatedAt]
+            default: uin
+        - name: sortOrder
+          in: query
+          description: 排序方向
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseinfoListResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 权限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+    post:
+      summary: 创建新玩家
+      description: 创建新的玩家基础信息记录
+      tags:
+        - BaseInfo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBaseinfoRequest'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseinfoResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 权限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 业务规则验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /baseinfo/{uin}:
+    get:
+      summary: 获取玩家详细信息
+      description: 根据UIN获取特定玩家的详细信息
+      tags:
+        - BaseInfo
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          description: 玩家UIN
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseinfoResponse'
+        '404':
+          description: 玩家不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 权限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+    patch:
+      summary: 更新玩家信息
+      description: 部分更新玩家基础信息，支持字段级更新
+      tags:
+        - BaseInfo
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          description: 玩家UIN
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBaseinfoRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 玩家不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 版本冲突，数据已被其他用户修改
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 权限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 业务规则验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+    delete:
+      summary: 删除玩家
+      description: 删除指定玩家（仅管理员可用）
+      tags:
+        - BaseInfo
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          description: 玩家UIN
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteBaseinfoRequest'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '404':
+          description: 玩家不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 权限不足（仅管理员可删除）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Baseinfo:
+      type: object
+      properties:
+        uin:
+          type: integer
+          description: 玩家唯一标识符
+        nickname:
+          type: string
+          maxLength: 255
+          description: 玩家昵称
+        gender:
+          type: integer
+          enum: [0, 1]
+          description: 性别（0=男，1=女）
+        experience:
+          type: integer
+          minimum: 0
+          description: 经验值
+        superMoney:
+          type: string
+          description: 超级金币（大整数，字符串格式）
+        money:
+          type: integer
+          minimum: 0
+          description: 普通金币
+        curHonor:
+          type: integer
+          minimum: 0
+          description: 当前荣誉值
+        charm:
+          type: integer
+          minimum: 0
+          description: 魅力值
+        danceExp:
+          type: integer
+          minimum: 0
+          description: 舞蹈经验
+        coupons:
+          type: integer
+          minimum: 0
+          description: 代金券数量
+        regTime:
+          type: integer
+          description: 注册时间（Unix时间戳）
+        signature:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: 个性签名
+        bugletTalk:
+          type: integer
+          nullable: true
+          description: 业务字段
+        secPwdStatus:
+          type: integer
+          enum: [0, 1]
+          nullable: true
+          description: 安全密码状态（0=关闭，1=开启）
+        speclEffect:
+          type: integer
+          enum: [0, 1]
+          nullable: true
+          description: 特效设置（0=关闭，1=开启）
+        qq:
+          type: string
+          maxLength: 15
+          nullable: true
+          description: QQ号
+        version:
+          type: string
+          description: 版本号（用于乐观锁）
+        createdAt:
+          type: string
+          format: date-time
+          description: 创建时间
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新时间
+      required:
+        - uin
+        - nickname
+        - gender
+        - experience
+        - superMoney
+        - money
+        - curHonor
+        - charm
+        - danceExp
+        - coupons
+        - regTime
+        - version
+        - createdAt
+        - updatedAt
+
+    CreateBaseinfoRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+          maxLength: 255
+          description: 玩家昵称
+        gender:
+          type: integer
+          enum: [0, 1]
+          default: 0
+          description: 性别（0=男，1=女）
+        experience:
+          type: integer
+          minimum: 0
+          default: 0
+          description: 经验值
+        superMoney:
+          type: string
+          default: "0"
+          description: 超级金币
+        money:
+          type: integer
+          minimum: 0
+          default: 30
+          description: 普通金币
+        signature:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: 个性签名
+        qq:
+          type: string
+          maxLength: 15
+          nullable: true
+          description: QQ号
+        reason:
+          type: string
+          description: 创建原因（审计用）
+      required:
+        - nickname
+        - reason
+
+    UpdateBaseinfoRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+          maxLength: 255
+          description: 玩家昵称
+        gender:
+          type: integer
+          enum: [0, 1]
+          description: 性别（0=男，1=女）
+        experience:
+          type: integer
+          minimum: 0
+          description: 经验值
+        superMoney:
+          type: string
+          description: 超级金币
+        money:
+          type: integer
+          minimum: 0
+          description: 普通金币
+        curHonor:
+          type: integer
+          minimum: 0
+          description: 当前荣誉值
+        charm:
+          type: integer
+          minimum: 0
+          description: 魅力值
+        danceExp:
+          type: integer
+          minimum: 0
+          description: 舞蹈经验
+        coupons:
+          type: integer
+          minimum: 0
+          description: 代金券数量
+        signature:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: 个性签名
+        bugletTalk:
+          type: integer
+          nullable: true
+          description: 业务字段
+        secPwdStatus:
+          type: integer
+          enum: [0, 1]
+          nullable: true
+          description: 安全密码状态
+        speclEffect:
+          type: integer
+          enum: [0, 1]
+          nullable: true
+          description: 特效设置
+        qq:
+          type: string
+          maxLength: 15
+          nullable: true
+          description: QQ号
+        version:
+          type: string
+          description: 当前版本号（乐观锁）
+        reason:
+          type: string
+          description: 变更原因（审计用）
+      required:
+        - version
+        - reason
+
+    DeleteBaseinfoRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          description: 删除原因（审计用）
+      required:
+        - reason
+
+    BaseinfoResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/Baseinfo'
+        message:
+          type: string
+
+    BaseinfoListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Baseinfo'
+            pagination:
+              type: object
+              properties:
+                page:
+                  type: integer
+                pageSize:
+                  type: integer
+                total:
+                  type: integer
+                totalPages:
+                  type: integer
+                hasNext:
+                  type: boolean
+                hasPrev:
+                  type: boolean
+        message:
+          type: string
+
+    AuditResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            auditId:
+              type: string
+              description: 审计记录ID
+            message:
+              type: string
+              description: 操作结果消息
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: 错误码
+            message:
+              type: string
+              description: 错误消息
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+              description: 详细错误信息（字段验证等）
+        message:
+          type: string
