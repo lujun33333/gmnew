@@ -1,0 +1,231 @@
+openapi: 3.0.3
+info:
+  title: Dashboard SSE API
+  description: 仪表盘实时监控SSE推送接口
+  version: 1.0.0
+
+paths:
+  /api/dashboard/sse:
+    get:
+      summary: 实时监控数据SSE推送
+      description: |
+        建立Server-Sent Events连接，每秒推送服务器实时监控数据。
+        包含CPU使用率、内存占用、网络流量、在线人数等指标。
+      parameters:
+        - name: interface
+          in: query
+          description: 指定监控的网卡名称
+          required: false
+          schema:
+            type: string
+            example: "eth0"
+      responses:
+        '200':
+          description: SSE数据流
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: "text/event-stream"
+            Cache-Control:
+              schema:
+                type: string
+                example: "no-cache"
+            Connection:
+              schema:
+                type: string
+                example: "keep-alive"
+          content:
+            text/event-stream:
+              schema:
+                type: object
+                properties:
+                  event:
+                    type: string
+                    enum: ["metrics", "error", "connect"]
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/ServerMetrics'
+                      - $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                metrics_event:
+                  summary: 监控数据事件
+                  value: |
+                    event: metrics
+                    data: {"timestamp":1640995200000,"cpu":{"usage":45.2,"cores":8},"memory":{"total":17179869184,"used":8589934592,"free":8589934592,"percentage":50.0},"network":{"interface":"eth0","upload":12.5,"download":156.8,"totalRx":1048576000,"totalTx":524288000},"online":23}
+
+                connect_event:
+                  summary: 连接建立事件
+                  value: |
+                    event: connect
+                    data: {"message":"Connected to dashboard monitoring","timestamp":1640995200000}
+
+                error_event:
+                  summary: 错误事件
+                  value: |
+                    event: error
+                    data: {"error":"Network interface not found","code":"INTERFACE_ERROR","timestamp":1640995200000}
+
+        '401':
+          description: 未授权访问
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    ServerMetrics:
+      type: object
+      description: 服务器实时监控指标
+      required:
+        - timestamp
+        - cpu
+        - memory
+        - network
+        - online
+      properties:
+        timestamp:
+          type: integer
+          format: int64
+          description: Unix时间戳 (毫秒)
+          example: 1640995200000
+        cpu:
+          type: object
+          required:
+            - usage
+            - cores
+          properties:
+            usage:
+              type: number
+              minimum: 0
+              maximum: 100
+              description: CPU使用率百分比
+              example: 45.2
+            cores:
+              type: integer
+              minimum: 1
+              description: CPU核心数
+              example: 8
+            temperature:
+              type: number
+              description: CPU温度 (摄氏度)
+              example: 65.5
+        memory:
+          type: object
+          required:
+            - total
+            - used
+            - free
+            - percentage
+          properties:
+            total:
+              type: integer
+              format: int64
+              description: 总内存 (字节)
+              example: 17179869184
+            used:
+              type: integer
+              format: int64
+              description: 已用内存 (字节)
+              example: 8589934592
+            free:
+              type: integer
+              format: int64
+              description: 可用内存 (字节)
+              example: 8589934592
+            percentage:
+              type: number
+              minimum: 0
+              maximum: 100
+              description: 内存使用率百分比
+              example: 50.0
+        network:
+          type: object
+          required:
+            - interface
+            - upload
+            - download
+            - totalRx
+            - totalTx
+          properties:
+            interface:
+              type: string
+              description: 网卡名称
+              example: "eth0"
+            upload:
+              type: number
+              minimum: 0
+              description: 上行速率 (Mbps)
+              example: 12.5
+            download:
+              type: number
+              minimum: 0
+              description: 下行速率 (Mbps)
+              example: 156.8
+            totalRx:
+              type: integer
+              format: int64
+              description: 累计接收字节数
+              example: 1048576000
+            totalTx:
+              type: integer
+              format: int64
+              description: 累计发送字节数
+              example: 524288000
+        online:
+          type: integer
+          minimum: 0
+          description: 当前在线人数
+          example: 23
+
+    ErrorMessage:
+      type: object
+      required:
+        - error
+        - timestamp
+      properties:
+        error:
+          type: string
+          description: 错误消息
+          example: "System monitoring service unavailable"
+        code:
+          type: string
+          description: 错误代码
+          example: "MONITOR_ERROR"
+        timestamp:
+          type: integer
+          format: int64
+          description: 错误发生时间戳
+          example: 1640995200000
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          description: HTTP状态码
+          example: 401
+        message:
+          type: string
+          description: 错误描述
+          example: "未授权访问"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

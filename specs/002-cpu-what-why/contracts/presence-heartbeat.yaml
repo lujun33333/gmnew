@@ -1,0 +1,159 @@
+openapi: 3.0.3
+info:
+  title: Presence Heartbeat API
+  description: 在线状态心跳接口
+  version: 1.0.0
+
+paths:
+  /api/presence/heartbeat:
+    post:
+      summary: 发送心跳保持在线状态
+      description: |
+        客户端每5秒发送一次心跳，维持在线会话状态。
+        用于统计当前在线人数。
+      parameters:
+        - name: sid
+          in: query
+          description: 会话标识符 (UUID)
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "550e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userAgent:
+                  type: string
+                  description: 用户代理字符串
+                  example: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                metadata:
+                  type: object
+                  properties:
+                    browserName:
+                      type: string
+                      example: "Chrome"
+                    os:
+                      type: string
+                      example: "Windows"
+                    device:
+                      type: string
+                      example: "Desktop"
+      responses:
+        '200':
+          description: 心跳成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeartbeatResponse'
+              examples:
+                success:
+                  summary: 心跳成功响应
+                  value:
+                    code: 0
+                    message: "心跳更新成功"
+                    data:
+                      sessionId: "550e8400-e29b-41d4-a716-446655440000"
+                      lastHeartbeat: 1640995200000
+                      isActive: true
+                      onlineCount: 23
+
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_session:
+                  summary: 无效会话ID
+                  value:
+                    code: 400
+                    message: "无效的会话标识符格式"
+
+        '401':
+          description: 未授权访问
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    HeartbeatResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: integer
+          description: 响应状态码 (0表示成功)
+          example: 0
+        message:
+          type: string
+          description: 响应消息
+          example: "心跳更新成功"
+        data:
+          type: object
+          required:
+            - sessionId
+            - lastHeartbeat
+            - isActive
+            - onlineCount
+          properties:
+            sessionId:
+              type: string
+              format: uuid
+              description: 会话标识符
+              example: "550e8400-e29b-41d4-a716-446655440000"
+            lastHeartbeat:
+              type: integer
+              format: int64
+              description: 最后心跳时间戳 (毫秒)
+              example: 1640995200000
+            isActive:
+              type: boolean
+              description: 会话是否活跃
+              example: true
+            onlineCount:
+              type: integer
+              minimum: 0
+              description: 当前总在线人数
+              example: 23
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          description: 错误状态码
+          example: 400
+        message:
+          type: string
+          description: 错误描述
+          example: "请求参数错误"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

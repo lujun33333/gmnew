@@ -1,0 +1,571 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Baseinfo {
+  Uin                Int     @id
+  NickName           String  @db.VarChar(255)
+  Gender             Int     @default(0)
+  Country            Int     @default(0)
+  License            Int     @default(4)
+  Experience         Int     @default(0)
+  SuperMoney         BigInt  @default(0)
+  Money              Int     @default(30)
+  WinNum             Int     @default(0)
+  SecondNum          Int     @default(0)
+  ThirdNum           Int     @default(0)
+  TotalNum           Int     @default(0)
+  CurHonor           Int     @default(0)
+  TotalHonor         Int     @default(0)
+  TodayHonor         Int     @default(0)
+  RelaxTime          Int     @default(0)
+  MonthDurationBefor Int     @default(0)
+  MonthDurationCur   Int     @default(0)
+  Charm              Int     @default(0)
+  DurationGame       Int     @default(0)
+  DanceExp           Int     @default(0)
+  Coupons            Int     @default(0)
+  Admiration         Int     @default(0)
+  LuckMoney          Int     @default(0)
+  TeamWorkExp        Int     @default(0)
+  AchievePoint       Int     @default(0)
+  RegTime            Int     @default(0)
+  Signature          String? @db.VarChar(255)
+  SpeedCoin          Int?
+  BugletTalk         Int?
+  nitrogen           Int?
+  admin              Int?
+  fps                Int?    @default(0)
+  gm                 Int?    @default(0)
+  SecPwd             String? @db.VarChar(255)
+  SecPwdStatus       Int?    @default(0)
+  UserHeads          Int?    @default(1)
+  UserHeadsBox       Int?    @default(0)
+  UserFloor          Int?    @default(1)
+  Verify             Int?    @default(0)
+  SkipFlag           Int?    @default(0)
+  SpeclEffect        Int?    @default(0)
+  AppellationType    Int?
+  GmTime             String? @db.VarChar(255)
+  QQ                 String? @db.VarChar(255)
+  Speaking           Int?
+  KartLibaray        String? @db.VarChar(255)
+  SwitchFlag1        Int?    @default(244775)
+  GameBan            Int?    @default(0)
+
+  @@index([Uin], map: "Uin")
+  @@index([NickName], map: "idx_base_nickname")
+  @@index([Uin], map: "idx_base_uin")
+  @@map("baseinfo")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model auctioninfo {
+  BidUin      Int? @default(0)
+  BidPrice    Int? @default(0)
+  BidNumber   Int? @default(0)
+  CommodityId Int  @default(0)
+
+  @@ignore
+}
+
+model auctionunpayinfo {
+  BidUin          Int? @default(0)
+  CommodityId     Int  @id @default(0)
+  BidPrice        Int? @default(0)
+  ItemId          Int? @default(0)
+  ItemAvailPeriod Int? @default(0)
+  ItemNumber      Int? @default(0)
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model basegametypestatus {
+  Uin      Int
+  KartID   Int @default(0)
+  SlideID  Int @default(0)
+  SkateID0 Int @default(0)
+  SkateID1 Int @default(0)
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model battledetails {
+  Recordid       Int?
+  Uin            BigInt?
+  Mapid          Int?
+  Ranking        Int?
+  GameMode       Int?
+  Kartid         Int?
+  Time           Int?
+  Speed          Int?
+  collision      Int?
+  nitrogen       Int?
+  drift          Int?
+  Smallspray     Int?
+  twinjet        Int?
+  Airspray       Int?
+  Groundspraying Int?
+  datetime       Int?
+  RankGradeLevel Int?
+
+  @@index([Recordid, Uin], map: "Uin")
+  @@ignore
+}
+
+model battlerecord {
+  recordid Int  @unique(map: "recordid")
+  mapid    Int?
+  datetime Int?
+  gamemode Int?
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model engageinfo {
+  Uin            Int?
+  EngageUin      Int?
+  Baby1EquipStat Int? @default(0)
+  Baby2EquipStat Int? @default(0)
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model friendinfo {
+  Uin       Int?
+  FriendUin Int?
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model guildinfo {
+  Uin                           Int?
+  GuildID                       Int?
+  Duty                          Int?
+  OnlineFlag                    Int? @default(0)
+  MemProsperity                 Int? @default(0)
+  LastEnlistedTime              Int? @default(0)
+  EnlistFlag                    Int? @default(0)
+  WonderLandDuty                Int? @default(0)
+  TotalWlDegree                 Int? @default(0)
+  WeeklyWlDegree                Int? @default(0)
+  Donate                        Int? @default(0)
+  SeasonZhanxun                 Int? @default(0)
+  WeeklyContributeValue         Int? @default(0)
+  WeeklyProsperContributeValue  Int? @default(0)
+  MonthlyProsperContributeValue Int? @default(0)
+  AppliedChampionship           Int? @default(0)
+
+  @@ignore
+}
+
+model guildlist {
+  ID            Int     @id @default(autoincrement())
+  Name          String? @db.VarChar(255)
+  Score         Int?
+  Attribute     Int?    @default(0)
+  MaxMember     Int?
+  CurrentMember Int?
+  Prosperity    Int?
+  Level         Int?
+  TeamAddition  Int?
+  RankLevel     Int?
+  EnlistType    Int?    @default(2)
+  LeaderUin     Int?
+}
+
+model InventoryItem {
+  uin                            Int    @map("Uin")
+  itemId                         Int    @map("Itemid")
+  itemNum                        Int    @default(0) @map("ItemNum")
+  availPeriod                    Int    @default(-1) @map("AvailPeriod")
+  status                         Int    @default(0) @map("Status")
+  obtainTime                     Int    @default(0) @map("ObtainTime")
+  otherAttribute                 String @default("") @map("OtherAttribute")
+  itemType                       Int?   @map("ItemType")
+  warehouse                      Int    @default(0) @map("WareHouse")
+  currentEquipColorationPlanId   Int?   @map("CurrentEquipColorationPlanId")
+
+  // Audit fields
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+  createdBy String?   @default("")
+  updatedBy String?   @default("")
+
+  // Relations - handled at application level due to orphaned data
+  auditLogs      AuditLog[]
+
+  @@id([uin, itemId])
+  @@index([uin])
+  @@index([itemType])
+  @@index([status])
+  @@index([obtainTime])
+  @@map("item")
+}
+
+model ItemDefinition {
+  itemId      Int     @id @map("ID")
+  itemType    String? @map("Type") @db.Char(255)
+  description String? @map("Mess") @db.Char(255)
+  itemName    String? @map("Name") @db.Char(255)
+  buyFlag     Int?    @default(0) @map("BuyFlag")
+  gameType    Int?    @map("GameType")
+  lockId      Int?    @map("lockid")
+
+  // Relations - handled at application level
+
+  @@map("itemallnew")
+}
+
+model itemorder {
+  Uin          BigInt
+  KartID       Int
+  Order        Int
+  BackGroundID Int?   @default(0)
+
+  @@id([Uin, KartID])
+  @@index([Uin], map: "Uin")
+}
+
+model kartrefit {
+  Uin                    Int
+  KartID                 Int
+  RefitCout              Int  @default(666)
+  MaxFlags               Int  @default(18432)
+  WWeight                Int  @default(0)
+  SpeedWeight            Int  @default(29)
+  JetWeight              Int  @default(29)
+  SJetWeight             Int  @default(29)
+  AccuWeight             Int  @default(29)
+  ShapeRefitCount        Int  @default(0)
+  KartHeadRefitItemID    Int  @default(0)
+  KartTailRefitItemID    Int  @default(0)
+  KartFlankRefitItemID   Int  @default(0)
+  KartTireRefitItemID    Int  @default(0)
+  ShapeSuitID            Int?
+  AntiCollisionWeight    Int? @default(29)
+  Speed2Weight           Int?
+  DriftVecWeight         Int?
+  AdditionalZSpeedWeight Int?
+  LegendSuitLevel        Int?
+  LegendSuitLevelChoice  Int?
+  ShapeLegendSuitID      Int?
+  SkinSuitID             Int?
+  SecondRefitCount       Int?
+
+  @@unique([Uin, KartID], map: "Uin")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model kartskill {
+  KartID       Int
+  SuperN2O1    Int
+  SuperN2O2    Int
+  SkillHide    Int
+  SkillView    Int
+  ConvertSpeed Int
+  SuperN2ORate Int?
+  SuperN2OTime Int?
+
+  @@index([KartID], map: "KartID")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model kartstone {
+  ID               Int
+  StoneGrooveID    Int
+  StoneUseOccaType Int?
+  SkillStoneID     Int?
+
+  @@index([ID], map: "ID")
+  @@ignore
+}
+
+model kartstonegroove {
+  Uin    Int
+  KartID Int
+  ID     Int @id
+}
+
+model kartstonenew {
+  Uin               BigInt
+  KartID            Int
+  StoneGrooveID1    Int?   @default(1)
+  StoneUseOccaType1 Int?   @default(0)
+  SkillStoneID1     Int?   @default(0)
+  StoneGrooveID2    Int?   @default(2)
+  StoneUseOccaType2 Int?   @default(0)
+  SkillStoneID2     Int?   @default(0)
+  StoneGrooveID3    Int?   @default(3)
+  StoneUseOccaType3 Int?   @default(0)
+  SkillStoneID3     Int?   @default(0)
+  StoneGrooveID4    Int?   @default(4)
+  StoneUseOccaType4 Int?   @default(1)
+  SkillStoneID4     Int?   @default(0)
+  StoneGrooveID5    Int?   @default(5)
+  StoneUseOccaType5 Int?   @default(1)
+  SkillStoneID5     Int?   @default(0)
+
+  @@unique([Uin, KartID], map: "Uin")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model lotteryrecords {
+  UIN                   Int?
+  ItemID                Int?
+  LotteryTimes          Int?
+  AssistantLotteryTimes Int?
+  RewardRemainingTimes  Int?
+  RewardRemainingOpen   Int?
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model magiccuptempbox {
+  Uin         Int?
+  ItemID      Int?
+  ItemNum     Int?
+  AvailPeriod Int?
+  ItemType    Int?
+
+  @@index([Uin, ItemID], map: "Uin")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model magicformation {
+  Uin    Int?
+  ItemID Int?
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model magiclampinfo {
+  Uin        Int?
+  ItemID     Int?
+  LightOn    Int?
+  LuckyValue Int?
+
+  @@index([Uin, ItemID], map: "Uin")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model magicshopinfo {
+  Uin    Int?
+  ItemID Int?
+
+  @@ignore
+}
+
+model mapchallengerank {
+  Mapid        Int
+  RankID       Int     @default(0)
+  Uin          BigInt
+  NickName     String? @db.VarChar(255)
+  GuildID      Int?
+  GuildName    String? @db.VarChar(255)
+  UseTime      Int?
+  KartID       Int?
+  FileMd5      String? @db.VarChar(255)
+  UUid         String? @db.VarChar(255)
+  LastUUid     String? @db.VarChar(255)
+  KeepCnt      Int?    @default(0)
+  ChallengeCnt Int?    @default(0)
+  File         Bytes?
+
+  @@unique([Mapid, Uin, RankID], map: "Mapid")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model maprand {
+  AllMap    Int?
+  BorderMap Int?
+  EventMap  Int?
+  RankMap   Int?
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model maprecord {
+  Uin            Int?
+  MapID          Int?
+  Record         Int?
+  LastUpdateTime Int?
+
+  @@index([Uin, MapID], map: "Uin")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model mechskinaward {
+  Uin              BigInt?
+  Itemid           Int?
+  itemNum          Int?
+  GetNum           Int?
+  DecomposeNum     Int?
+  Available        Int?
+  exchangePieceNum Int?
+
+  @@index([Uin], map: "Uin")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model pet {
+  Uin         Int?
+  PetId       Int?
+  Name        String? @db.VarChar(255)
+  Experience  Int?
+  PL          Int?
+  Status      Int     @default(3)
+  StrengLevel Int     @default(0)
+  LuckValue   Int?    @default(0)
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model petitem {
+  PetID       Int?
+  PetName     String? @db.Char(255)
+  Level       Int?
+  Status      Int?
+  StrengLevel Int?
+  SkillID1    Int?
+  SkillValue1 Int?
+  SkillID2    Int?
+  SkillValue2 Int?
+  SkillID3    Int?
+  SkillValue3 Int?
+
+  @@index([PetID], map: "PetID")
+  @@ignore
+}
+
+model player {
+  Uin           Int     @id
+  IsInTopList   Int
+  VipFlag       Int
+  ExFlag        Int?    @default(0)
+  LastLoginTime Int?    @default(0)
+  NobleID       Int
+  NobleLevel    Int?    @default(1)
+  NoblePoint    Int?    @default(0)
+  GuildVipLevel Int?    @default(0)
+  GuildVipPoint Int?    @default(0)
+  LoverVipLevel Int?    @default(0)
+  LoverVipPoint Int?    @default(0)
+  EmperorLevel  Int?    @default(0)
+  EmperorPoint  Int?    @default(0)
+  GardenLevel   Int?    @default(0)
+  GardenPoint   Int?    @default(0)
+  ClientKey     String? @db.VarChar(255)
+
+  @@index([Uin], map: "Uin")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model rankinfo {
+  Uin                           Int?
+  GradeScore                    Int?
+  GradeLevel                    Int?
+  ChildLevel                    Int?
+  TotalScore                    Int? @default(0)
+  PromotionMatch                Int? @default(0)
+  CurrentPromotionRoundNums     Int? @default(0)
+  CurrentPromotionWinRoundNums  Int? @default(0)
+  CurrentPromotionLoseRoundNums Int? @default(0)
+  PromotionRecordTag            Int? @default(2)
+
+  @@index([Uin], map: "Uin")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model retcomitemtable {
+  Uin              Int?
+  ItemId           Int?
+  OpNum            Int? @default(1)
+  Aviable          Int?
+  ExchangePieceNum Int?
+
+  @@ignore
+}
+
+model sequence {
+  seq_name      String @id @db.VarChar(50)
+  current_val   Int
+  increment_val Int    @default(1)
+}
+
+model AuditLog {
+  auditId        String @id @default(uuid())
+  entityType     String @default("inventory_item")
+  entityUin      Int?
+  entityItemId   Int?
+  operation      String
+
+  // Change tracking
+  beforeState    String @db.Text
+  afterState     String @db.Text
+  rollbackSql    String @db.Text
+
+  // Operation context
+  operatorId     String
+  operatorRole   String
+  reason         String?
+  idempotencyKey String @unique
+
+  // Metadata
+  timestamp      DateTime @default(now())
+  ipAddress      String?
+  userAgent      String?
+
+  // Relations
+  inventoryItem  InventoryItem? @relation(fields: [entityUin, entityItemId], references: [uin, itemId])
+
+  @@index([entityUin, entityItemId])
+  @@index([timestamp])
+  @@index([operatorId])
+  @@map("gm_audit")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model sign3info {
+  Uin      Int?
+  SignNum  Int?
+  SignTime String? @db.VarChar(255)
+  SignWeek Int?
+
+  @@index([Uin], map: "Uin")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model skinitem {
+  KartID Int
+  SkinID Int
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model treasureluckyinfo {
+  Uin        Int?
+  ItemID     Int?
+  LuckyValue Int?
+
+  @@index([Uin, ItemID], map: "Uin")
+  @@ignore
+}

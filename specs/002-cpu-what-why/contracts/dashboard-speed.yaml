@@ -1,0 +1,234 @@
+openapi: 3.0.3
+info:
+  title: Dashboard Speed Test API
+  description: 网络测速接口
+  version: 1.0.0
+
+paths:
+  /api/dashboard/speed:
+    post:
+      summary: 执行下行测速
+      description: |
+        测试客户端到服务器的下行网络速度。
+        通过发送指定大小的测试数据包，计算下载速率。
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                size:
+                  type: string
+                  enum: ["1MB", "5MB", "10MB"]
+                  description: 测试数据包大小
+                  default: "5MB"
+                  example: "5MB"
+                timeout:
+                  type: integer
+                  minimum: 5
+                  maximum: 60
+                  description: 测试超时时间 (秒)
+                  default: 30
+                  example: 30
+      responses:
+        '200':
+          description: 测速数据包
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: "application/octet-stream"
+            Content-Length:
+              schema:
+                type: integer
+                description: 数据包大小 (字节)
+                example: 5242880
+            X-Speed-Test:
+              schema:
+                type: string
+                example: "true"
+            X-Test-Size:
+              schema:
+                type: string
+                example: "5MB"
+            X-Server-Time:
+              schema:
+                type: integer
+                description: 服务器时间戳 (毫秒)
+                example: 1640995200000
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+                description: 测试数据包
+
+    get:
+      summary: 获取测速结果统计
+      description: |
+        获取网络测速历史结果和统计信息。
+        返回近期测速记录和网络质量评估。
+      parameters:
+        - name: limit
+          in: query
+          description: 返回记录数量限制
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+            example: 10
+      responses:
+        '200':
+          description: 测速统计数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpeedStatsResponse'
+              examples:
+                success:
+                  summary: 测速统计响应
+                  value:
+                    code: 0
+                    message: "获取成功"
+                    data:
+                      recentTests:
+                        - timestamp: 1640995200000
+                          downloadSpeed: 156.8
+                          testSize: "5MB"
+                          duration: 512
+                          clientIp: "192.168.1.100"
+                        - timestamp: 1640994900000
+                          downloadSpeed: 148.2
+                          testSize: "5MB"
+                          duration: 539
+                          clientIp: "192.168.1.100"
+                      averageSpeed: 152.5
+                      peakSpeed: 156.8
+                      minSpeed: 148.2
+                      testCount: 15
+
+        '401':
+          description: 未授权访问
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    SpeedStatsResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: integer
+          description: 响应状态码 (0表示成功)
+          example: 0
+        message:
+          type: string
+          description: 响应消息
+          example: "获取成功"
+        data:
+          $ref: '#/components/schemas/SpeedStatsData'
+
+    SpeedStatsData:
+      type: object
+      required:
+        - recentTests
+        - averageSpeed
+        - testCount
+      properties:
+        recentTests:
+          type: array
+          description: 最近的测速记录
+          items:
+            $ref: '#/components/schemas/SpeedTestRecord'
+        averageSpeed:
+          type: number
+          minimum: 0
+          description: 平均下行速度 (Mbps)
+          example: 152.5
+        peakSpeed:
+          type: number
+          minimum: 0
+          description: 峰值速度 (Mbps)
+          example: 156.8
+        minSpeed:
+          type: number
+          minimum: 0
+          description: 最低速度 (Mbps)
+          example: 148.2
+        testCount:
+          type: integer
+          minimum: 0
+          description: 总测试次数
+          example: 15
+
+    SpeedTestRecord:
+      type: object
+      required:
+        - timestamp
+        - downloadSpeed
+        - testSize
+        - duration
+      properties:
+        timestamp:
+          type: integer
+          format: int64
+          description: 测试时间戳 (毫秒)
+          example: 1640995200000
+        downloadSpeed:
+          type: number
+          minimum: 0
+          description: 下载速度 (Mbps)
+          example: 156.8
+        testSize:
+          type: string
+          description: 测试数据包大小
+          example: "5MB"
+        duration:
+          type: integer
+          minimum: 0
+          description: 测试耗时 (毫秒)
+          example: 512
+        clientIp:
+          type: string
+          description: 客户端IP地址
+          example: "192.168.1.100"
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          description: 错误状态码
+          example: 400
+        message:
+          type: string
+          description: 错误描述
+          example: "请求参数错误"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

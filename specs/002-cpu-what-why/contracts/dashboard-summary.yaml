@@ -1,0 +1,139 @@
+openapi: 3.0.3
+info:
+  title: Dashboard Summary API
+  description: 仪表盘概览数据接口
+  version: 1.0.0
+
+paths:
+  /api/dashboard/summary:
+    get:
+      summary: 获取仪表盘概览数据
+      description: |
+        获取仪表盘概览页面显示的汇总数据，包括：
+        - 今日新注册用户数
+        - 当前在线人数
+        - 系统运行时间
+        - 其他概览指标
+      responses:
+        '200':
+          description: 概览数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryResponse'
+              examples:
+                success:
+                  summary: 概览数据响应
+                  value:
+                    code: 0
+                    message: "获取成功"
+                    data:
+                      todayRegistrations: 15
+                      onlineCount: 23
+                      systemUptime: 86400000
+                      peakOnline: 45
+                      totalUsers: 1250
+                      systemLoad: 2.5
+                      lastUpdated: 1640995200000
+
+        '401':
+          description: 未授权访问
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    SummaryResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: integer
+          description: 响应状态码 (0表示成功)
+          example: 0
+        message:
+          type: string
+          description: 响应消息
+          example: "获取成功"
+        data:
+          $ref: '#/components/schemas/SummaryData'
+
+    SummaryData:
+      type: object
+      required:
+        - todayRegistrations
+        - onlineCount
+        - systemUptime
+        - lastUpdated
+      properties:
+        todayRegistrations:
+          type: integer
+          minimum: 0
+          description: 今日新注册用户数
+          example: 15
+        onlineCount:
+          type: integer
+          minimum: 0
+          description: 当前在线人数
+          example: 23
+        systemUptime:
+          type: integer
+          format: int64
+          description: 系统运行时间 (毫秒)
+          example: 86400000
+        peakOnline:
+          type: integer
+          minimum: 0
+          description: 今日在线人数峰值
+          example: 45
+        totalUsers:
+          type: integer
+          minimum: 0
+          description: 用户总数
+          example: 1250
+        systemLoad:
+          type: number
+          minimum: 0
+          description: 系统负载均值
+          example: 2.5
+        lastUpdated:
+          type: integer
+          format: int64
+          description: 数据最后更新时间戳 (毫秒)
+          example: 1640995200000
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          description: 错误状态码
+          example: 401
+        message:
+          type: string
+          description: 错误描述
+          example: "未授权访问"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

@@ -1,0 +1,30 @@
+[package]
+name = "game-server-monitor"
+version = "1.0.0"
+description = "游戏服务器监控工具"
+authors = ["you"]
+license = ""
+repository = ""
+default-run = "game-server-monitor"
+edition = "2021"
+rust-version = "1.60"
+
+[build-dependencies]
+tauri-build = { version = "1.0", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "1.0", features = [ "fs-create-dir", "fs-read-file", "dialog-save", "fs-exists", "fs-copy-file", "dialog-open", "fs-remove-dir", "shell-open", "path-all", "fs-read-dir", "fs-write-file", "fs-rename-file", "fs-remove-file"] }
+tokio = { version = "1.0", features = ["full"] }
+sysinfo = "0.30"
+regex = "1.0"
+warp = "0.3"
+tokio-stream = "0.1"
+futures-util = "0.3"
+chrono = { version = "0.4", features = ["serde"] }
+rand = "0.8"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

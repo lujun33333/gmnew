@@ -1,0 +1,539 @@
+openapi: 3.0.3
+info:
+  title: 玩家背包 (Player Inventory) API
+  description: API contracts for player inventory management in GM tool
+  version: 1.0.0
+  contact:
+    name: GM Tool Development Team
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+
+tags:
+  - name: inventory
+    description: Player inventory management operations
+
+paths:
+  /players/{uin}/inventory:
+    get:
+      tags: [inventory]
+      summary: Get player inventory items with pagination and filtering
+      description: Retrieves paginated list of inventory items for a specific player with optional filtering
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          description: Player unique identifier
+          schema:
+            type: integer
+            minimum: 1
+        - name: page
+          in: query
+          description: Page number (1-based)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Number of items per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: itemId
+          in: query
+          description: Filter by exact item ID
+          schema:
+            type: integer
+            minimum: 1
+        - name: itemName
+          in: query
+          description: Filter by item name (fuzzy search)
+          schema:
+            type: string
+        - name: itemType
+          in: query
+          description: Filter by item type
+          schema:
+            type: integer
+            minimum: 0
+        - name: status
+          in: query
+          description: Filter by item status
+          schema:
+            type: integer
+            minimum: 0
+        - name: sortBy
+          in: query
+          description: Sort field
+          schema:
+            type: string
+            enum: [obtainTime, itemId, itemNum]
+            default: obtainTime
+        - name: sortOrder
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Successfully retrieved inventory items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/InventoryItem'
+                      pagination:
+                        $ref: '#/components/schemas/PaginationInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Player not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags: [inventory]
+      summary: Add new item to player inventory
+      description: Creates new inventory item or merges quantity if item already exists
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInventoryItemRequest'
+      responses:
+        '201':
+          description: Item successfully added to inventory
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/InventoryItem'
+                  auditId:
+                    type: string
+                    format: uuid
+        '200':
+          description: Item quantity merged with existing item
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/InventoryItem'
+                  auditId:
+                    type: string
+                    format: uuid
+                  merged:
+                    type: boolean
+                    example: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /players/{uin}/inventory/{itemId}:
+    get:
+      tags: [inventory]
+      summary: Get specific inventory item details
+      description: Retrieves complete details for a specific inventory item
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successfully retrieved item details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/InventoryItemDetail'
+        '404':
+          description: Inventory item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    patch:
+      tags: [inventory]
+      summary: Update inventory item (partial update)
+      description: Updates specific fields of an inventory item with delta support for quantities
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInventoryItemRequest'
+      responses:
+        '200':
+          description: Item successfully updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/InventoryItem'
+                  auditId:
+                    type: string
+                    format: uuid
+                  changes:
+                    type: object
+                    description: Summary of changes made
+        '400':
+          description: Bad request (e.g., negative quantity result)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Inventory item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags: [inventory]
+      summary: Delete inventory item (admin only)
+      description: Permanently removes an inventory item with mandatory reason
+      parameters:
+        - name: uin
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteInventoryItemRequest'
+      responses:
+        '200':
+          description: Item successfully deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  auditId:
+                    type: string
+                    format: uuid
+                  message:
+                    type: string
+                    example: "Inventory item deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Forbidden - Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Inventory item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    InventoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        uin:
+          type: integer
+        itemId:
+          type: integer
+        itemName:
+          type: string
+          description: Item name from itemallnew table
+        itemNum:
+          type: integer
+          minimum: 0
+        availPeriod:
+          type: integer
+          description: Unix timestamp or 0 for permanent
+        status:
+          type: integer
+        obtainTime:
+          type: integer
+          description: Unix timestamp when obtained
+        itemType:
+          type: integer
+        warehouse:
+          type: integer
+        currentEquipColorationPlanId:
+          type: integer
+        otherAttribute:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+
+    InventoryItemDetail:
+      allOf:
+        - $ref: '#/components/schemas/InventoryItem'
+        - type: object
+          properties:
+            itemDefinition:
+              type: object
+              properties:
+                itemId:
+                  type: integer
+                itemName:
+                  type: string
+                description:
+                  type: string
+            auditHistory:
+              type: array
+              items:
+                $ref: '#/components/schemas/AuditLogEntry'
+              maxItems: 10
+              description: Recent audit history (last 10 entries)
+
+    CreateInventoryItemRequest:
+      type: object
+      required:
+        - itemId
+        - itemNum
+        - itemType
+      properties:
+        itemId:
+          type: integer
+          minimum: 1
+        itemNum:
+          type: integer
+          minimum: 1
+        availPeriod:
+          type: integer
+          minimum: 0
+          default: 0
+        status:
+          type: integer
+          minimum: 0
+          default: 1
+        itemType:
+          type: integer
+          minimum: 0
+        warehouse:
+          type: integer
+          minimum: 0
+          default: 0
+        currentEquipColorationPlanId:
+          type: integer
+          minimum: 0
+          default: 0
+        otherAttribute:
+          type: string
+          default: ""
+
+    UpdateInventoryItemRequest:
+      type: object
+      properties:
+        itemNum:
+          type: integer
+          minimum: 0
+          description: Direct quantity assignment
+        itemNumDelta:
+          type: integer
+          description: Quantity change (can be negative)
+        availPeriod:
+          type: integer
+          minimum: 0
+        status:
+          type: integer
+          minimum: 0
+        warehouse:
+          type: integer
+          minimum: 0
+        currentEquipColorationPlanId:
+          type: integer
+          minimum: 0
+        otherAttribute:
+          type: string
+
+    DeleteInventoryItemRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Mandatory reason for deletion
+
+    PaginationInfo:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+        hasNext:
+          type: boolean
+        hasPrev:
+          type: boolean
+
+    AuditLogEntry:
+      type: object
+      properties:
+        auditId:
+          type: string
+          format: uuid
+        operation:
+          type: string
+          enum: [CREATE, UPDATE, DELETE]
+        operatorId:
+          type: string
+        operatorRole:
+          type: string
+          enum: [viewer, editor, admin]
+        timestamp:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          description: Human-readable error message
+        code:
+          type: string
+          description: Error code for client handling
+        details:
+          type: object
+          description: Additional error context
+
+  responses:
+    BadRequest:
+      description: Bad request - validation errors
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    Forbidden:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  securitySchemes:
+    SessionAuth:
+      type: http
+      scheme: bearer
+      description: GM tool session authentication
+
+security:
+  - SessionAuth: []
